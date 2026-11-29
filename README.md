@@ -140,6 +140,9 @@ make build
 make test
 ```
 
+Run the isolated headless browser end-to-end suite with `./tests/e2e.sh` when
+Docker is available. This on-demand suite is separate from `make test`.
+
 The debug server and CLI binaries are written under `binaries/`; `make clean`
 removes generated binaries and release artifacts.
 See [Development](docs/development.md) for the integration tiers and test

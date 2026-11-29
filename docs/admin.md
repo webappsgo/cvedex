@@ -35,14 +35,16 @@ the [API reference](api.md#json-api); API reads never return the SMTP password.
 
 The settings page is `/server/{admin_path}/settings`. It configures the
 upstream redirect URL template, AXFR/IXFR client ACL, NOTIFY targets, DNSSEC
-signing, and DNS response rate limiting. Dataset refresh timing is configured
+signing, DNS response rate limiting, and every HTTP request-rate class.
+Dataset refresh timing is configured
 through the `cve_update` task at
 `server.scheduler.tasks.cve_update.schedule`; see [Configuration](configuration.md).
+HTTP per-class counts, windows, and the global-burst ceiling are editable here
+and take effect after restart.
 Validated settings are persisted in `server.yml`; values that support live
 application take effect without restarting. DNSSEC key rotation is available
-from this page. HTTP request limiting applies by endpoint class, but its full
-class settings are not yet editable in the panel; see [Security](security.md)
-for the current limits and controls.
+from this page. See [Security](security.md) for endpoint-class limits and
+authentication controls.
 
 The settings page also configures trusted proxy IPs, CIDRs, DNS names, and the
 client-IP header. These values are validated and saved to `server.yml`; changes
@@ -71,6 +73,10 @@ endpoints and rotates the independent Prometheus, Grafana, and Loki bearer
 tokens. New tokens are shown once; the page never displays stored tokens.
 System and Go runtime collector changes require a server restart. Metrics
 endpoints are described in the [API reference](api.md#internal-metrics).
+The settings form posts to `POST /server/{admin_path}/metrics`; each service
+token form posts to `POST /server/{admin_path}/metrics/tokens/{service}` where
+`{service}` is `prometheus`, `grafana`, or `loki`. Both actions require the
+authenticated administrator session and a CSRF token.
 
 ## Network overlays
 

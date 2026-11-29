@@ -1,8 +1,9 @@
 # Command line client
 
 `cvedex-cli` provides one-shot commands for automation and starts an interactive
-terminal interface when run without a command in an interactive terminal. The
-client is read-only against server data; `data generate` and `data sync` are
+terminal interface when run without a command in an interactive terminal. Its
+public data commands are read-only. The `admin` commands can update server
+settings and backups when authenticated; `data generate` and `data sync` are
 local dataset maintenance tools.
 
 ## Configuration
@@ -38,6 +39,18 @@ size using the shared terminal size modes and ANSI theme palette.
 
 ## Commands
 
+The top-level commands include `get`, `search`, `cves`, `latest`, vendor and
+product lookups, `kev`, `ds`, `health`, `autodiscover`, public information
+pages (`about`, `privacy`, `contact`, `help-page`, `terms`, `dpo`, `security`),
+`openapi`, `graphql`, `login`, `admin`, `data`, and `zone`. Run
+`cvedex-cli --help` or `cvedex-cli COMMAND --help` for localized help and the
+current option details.
+
+Persistent flags are `--server`, `--token`, `--token-file`, `--config`,
+`--output`, `--debug`, `--color`, `--lang`, `--shell`, `--update`, `--pager`,
+`--quiet`, and `--verbose`. `--version` (or `-v`) and `--help` (or `-h`) are
+flags. Output choices are `table`, `plain`, `json`, `yaml`, and `csv`.
+
 ```sh
 cvedex-cli get CVE-2024-3094
 cvedex-cli latest --limit 20
@@ -47,16 +60,27 @@ cvedex-cli vendor Acme
 cvedex-cli vendor-products Acme
 cvedex-cli products
 cvedex-cli product Widget
+cvedex-cli vendor-product Acme Widget
 cvedex-cli kev
 cvedex-cli ds
 cvedex-cli health
 cvedex-cli autodiscover
 cvedex-cli zone generate --output ./cve.zone
+cvedex-cli admin status
+cvedex-cli admin settings get
+cvedex-cli admin backup status
 ```
 
 Search supports `--year`, `--severity`, `--kev`, `--limit`, and `--cursor`.
 Catalog listing commands accept `--limit` and `--cursor`. The `--server` flag
 can be used with any API command.
+
+`login` prompts for an administrator token, verifies it against the configured
+server, and stores it in a private token file. Authenticated operations include
+`admin settings get|update`, `admin status`, and `admin backup
+status|create|configure|restore`; update and restore commands accept a JSON
+body with `--data`. The `admin` command uses the configured admin path and
+requires an operator Bearer token. Keep its token file private.
 
 Output formats are `table` (default), `plain`, `json`, `yaml`, and `csv`:
 

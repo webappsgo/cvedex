@@ -21,7 +21,8 @@ Configuration is loaded from an optional YAML file, then environment variables o
 | `REDIRECT_URL_TEMPLATE` | `https://www.cve.org/CVERecord?id={cve_id}` | Shared CVE redirect and DNS URI target; placeholders are `{year}`, `{sequence}`, and `{cve_id}` |
 | `SECURITY_REPORT_URL` (`web.security.report_url`) | `https://github.com/webappsgo/cvedex/security/advisories/new` | HTTPS primary vulnerability-reporting URL published by `/.well-known/security.txt` |
 | `HTTP_RATE_LIMIT_REQUESTS` | `120` | Read requests allowed per anonymous client or valid operator token in the general HTTP window |
-| `HTTP_RATE_LIMIT_WINDOW` | `1m` | Read, write, health, and global-burst rate-limit window; minimum `1s` |
+| `HTTP_RATE_LIMIT_WINDOW` | `60s` | General read request window in seconds; minimum `1s` |
+| `HTTP_RATE_LIMIT_GLOBAL_BURST` | `240` | Absolute per-client request ceiling across endpoint classes per minute |
 | `METRICS_ENABLED` | `true` | Enable authenticated Prometheus, Grafana, and Loki metrics services |
 | `METRICS_ROOT_ENABLED` | `true` | Mount root `/metrics[/{service}]` aliases |
 | `METRICS_ALLOW_UNAUTHENTICATED` | `false` | Skip metrics bearer-token checks; use only on firewalled internal networks |
@@ -45,6 +46,7 @@ Configuration is loaded from an optional YAML file, then environment variables o
 | `SMTP_TLS` | `auto` | SMTP TLS mode: `auto`, `starttls`, `tls`, or `none` |
 | `SMTP_FROM_NAME` | Empty | Sender display name |
 | `SMTP_FROM_EMAIL` | Empty | Sender email address |
+| `CONTACT_CAPTCHA_SECRET_KEY` | Empty | Server-side reCAPTCHA or hCaptcha secret; when unset, the value is loaded from the private `secrets.yml` file |
 | `SECURE_COOKIES` | `false` | Require Secure on admin session cookies |
 | `PRIVACY_DATA_SOLD` | `false` | Set `server.privacy.data.sold`; enables the CCPA opt-out controls and cookie behavior |
 | `ADMIN_PATH` | `administration` | Admin panel path segment |
@@ -251,8 +253,32 @@ server:
   redirect:
     url_template: https://www.cve.org/CVERecord?id={cve_id}
   rate_limit:
-    requests: 120
-    window: 1m
+    read:
+      requests: 120
+      window: 60
+    write:
+      requests: 10
+      window: 60
+    health:
+      requests: 120
+      window: 60
+    strict:
+      requests: 10
+      window: 900
+    auth_failures:
+      requests: 5
+      window: 900
+    global_burst: 240
+    auth:
+      login:
+        requests: 5
+        window: 900
+      password_reset:
+        requests: 3
+        window: 3600
+      registration:
+        requests: 5
+        window: 3600
   dns:
     address: 0.0.0.0
     port: 53
@@ -322,9 +348,15 @@ server persists each host's publication status and retry schedule in
 and HTTP 429 responses are retried with bounded exponential backoff.
 
 The report form is controlled by `server.pages.contact.enabled` (enabled by
-default) and currently uses the built-in arithmetic CAPTCHA. Contact role
-addresses are configured under `server.contact` and the security report
-encryption key is generated in `secrets.yml` as
+default). `server.pages.contact.captcha` accepts `simple` (the built-in
+arithmetic challenge), `recaptcha`, or `hcaptcha`. Provider modes require
+`captcha_site_key` and `captcha_secret_key`; the secret can instead be set
+through `CONTACT_CAPTCHA_SECRET_KEY` and is stored in `secrets.yml` when
+managed by the server. Provider forms include the simple challenge as a
+JavaScript-disabled fallback, and requests through onion or I2P addresses
+always use the simple challenge. Contact role addresses are configured under
+`server.contact` and the security report encryption key is generated in
+`secrets.yml` as
 `server.security.encryption_key`; keep that file private and retain it with the
 database backups. Losing the key makes stored security reports unreadable.
 
@@ -334,6 +366,8 @@ server:
     contact:
       enabled: true
       captcha: simple
+      # For recaptcha or hcaptcha, also configure captcha_site_key.
+      # Store captcha_secret_key in CONFIG_DIR/secrets.yml or set CONTACT_CAPTCHA_SECRET_KEY.
   contact:
     security:
       email: security@example.org

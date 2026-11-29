@@ -13,18 +13,25 @@
 
 DNS UDP equivalent-response rate limiting is enabled by default and can be
 tuned with `DNS_RRL_ENABLED`, `DNS_RRL_RATE`, and `DNS_RRL_BURST`. HTTP request
-limiting is always enabled. Read requests default to 120 per client per
-configured minute, writes to 10, health checks to 120, login attempts to 5 per
-15 minutes, and strict token/restore actions to 10 per 15 minutes. A 240 request
-burst ceiling is shared across endpoint classes per client identity. Anonymous
-traffic is keyed by the normalized client IP; valid operator-token requests
-use a token digest. Forwarded client IPs are accepted only from configured
-trusted proxies. Limits return JSON with
+limiting is always enabled. Read requests default to 120 per client per minute,
+writes to 10 per minute, health checks to 120 per minute, and strict token and
+restore actions to 10 per 15 minutes. Failed authentication is counted per IP;
+five failures in 15 minutes lock out that IP for all requests until the sliding
+window drops below the limit. Login has independent per-IP and per-identifier
+limits of 5 per 15 minutes; password reset allows 3 per IP per hour and
+registration allows 5 per IP per hour. A 240 request burst ceiling is shared
+across endpoint classes per client identity. Anonymous traffic is keyed by the
+normalized client IP; valid Bearer-token requests use a token digest. Forwarded
+client IPs are accepted only from configured trusted proxies. Limits return JSON with
 `429` and `Retry-After`. In-memory counters are flushed to `server.db` every 30
 seconds and on shutdown, then restored at startup. Redis or Valkey provides the
 shared counter backend when configured; an unavailable backend falls back to
-the persisted local counters. `HTTP_RATE_LIMIT_REQUESTS` and
-`HTTP_RATE_LIMIT_WINDOW` control the general client read limit and window.
+the persisted local counters. `HTTP_RATE_LIMIT_REQUESTS`,
+`HTTP_RATE_LIMIT_WINDOW`, and `HTTP_RATE_LIMIT_GLOBAL_BURST` control the read
+limit, its window in seconds, and the global per-client ceiling. All endpoint
+class request counts and windows are configurable under `server.rate_limit` in
+`server.yml` and in the administrator settings page; changes take effect after
+restart.
 
 Entries under `server.security.allowlist` bypass IP blocklists, HTTP rate
 limits, and GeoIP country rules. They do not bypass administrator sessions,

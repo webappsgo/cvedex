@@ -211,24 +211,20 @@ return `400`, and an unavailable dataset returns `503`.
 | GET | `/api/v1` | None | API identity, version, and health link; returns project metadata. |
 | GET | `/api/v1/cves` | None | Dataset summary and record count; returns build metadata. |
 | GET | `/api/v1/cves/{cve_id}` | None | CVE detail; returns the full public CVE record. |
-| GET | `/api/v1/cves/latest?limit={n}` | None | Latest published records; returns a bounded list. |
-| GET | `/api/v1/search?q={query}&year={year}&severity={severity}&kev={bool}&limit={n}&cursor={offset}` | None | Search CVE descriptions and identifiers; returns filtered, paginated records. |
-| GET | `/api/v1/vendors?limit={n}&cursor={offset}` | None | Enumerate vendors; returns a paginated catalog with counts. |
-| GET | `/api/v1/vendors/{vendor}?limit={n}&cursor={offset}` | None | Reverse vendor lookup; returns paginated CVE IDs and severity/date summaries. |
-| GET | `/api/v1/vendors/{vendor}/products?limit={n}&cursor={offset}` | None | Enumerate products for a vendor; returns a paginated catalog with counts. |
-| GET | `/api/v1/vendors/{vendor}/products/{product}?limit={n}&cursor={offset}` | None | Reverse vendor/product lookup; returns paginated CVE IDs. |
-| GET | `/api/v1/products?limit={n}&cursor={offset}` | None | Enumerate products; returns a paginated catalog with counts. |
-| GET | `/api/v1/products/{product}?limit={n}&cursor={offset}` | None | Reverse product lookup; returns paginated CVE IDs. |
+| GET | `/api/v1/cves/latest` | None | Latest published records; accepts a bounded `limit` query and returns the list. |
+| GET | `/api/v1/search` | None | Search CVE descriptions and identifiers; accepts query, year, severity, KEV, limit, and cursor filters and returns filtered, paginated records. |
+| GET | `/api/v1/vendors` | None | Enumerate vendors; accepts limit and cursor and returns a paginated catalog with counts. |
+| GET | `/api/v1/vendors/{vendor}` | None | Reverse vendor lookup; accepts limit and cursor and returns paginated CVE IDs and severity/date summaries. |
+| GET | `/api/v1/vendors/{vendor}/products` | None | Enumerate products for a vendor; accepts limit and cursor and returns a paginated catalog with counts. |
+| GET | `/api/v1/vendors/{vendor}/products/{product}` | None | Reverse vendor/product lookup; accepts limit and cursor and returns paginated CVE IDs. |
+| GET | `/api/v1/products` | None | Enumerate products; accepts limit and cursor and returns a paginated catalog with counts. |
+| GET | `/api/v1/products/{product}` | None | Reverse product lookup; accepts limit and cursor and returns paginated CVE IDs. |
 | GET | `/api/v1/kev` | None | Retrieve the current included KEV catalog; returns entries and metadata. |
 | GET | `/api/v1/ds` | None | Retrieve the active DNSSEC DS record; returns `503` when unavailable. |
 | GET | `/api/v1/zone` | None | Download the active BIND-format zone; returns a zone file. |
-| GET | `/api/v1/server/{public_page}` | None | Read a template-defined public information page as structured page data. |
-| GET/POST | `/api/v1/server/preferences` | None | Read or update the guest's theme/consent preferences; POST accepts JSON and requires a CSRF token. |
-| GET/PATCH | `/api/v1/server/{admin_path}/settings` | Operator bearer token | Read or update server settings; PATCH accepts validated JSON. |
-| POST | `/api/v1/server/{admin_path}/security/dnssec/rotate` | Operator bearer token | Rotate DNSSEC keys; returns operation status without disclosing key material. |
-
-Health, OpenAPI, and documented compatibility aliases are defined by AI.md's
-server baseline and the implementation's OpenAPI document.
+Health, OpenAPI, public server pages, preferences, administrator routes, and
+compatibility aliases are template routes defined by AI.md. The routes listed
+above are cvedex-specific API routes.
 
 ### HTTP route inventory
 

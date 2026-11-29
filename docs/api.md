@@ -64,6 +64,8 @@ Updating either trusted-proxy setting requires a server restart.
 | POST | `/api/v1/server/preferences` | Update guest preferences after consent |
 | GET | `/api/v1/server/preferences/sync` | Read the current preference synchronization payload |
 | GET | `/api/v1/server/preferences/sync/import` | Import preferences from a synchronization token |
+| GET | `/api/v1/server/contact` | Return the public contact form fields, CAPTCHA challenge, and single-use form token; `type` selects abuse, DMCA, or privacy fields, while a valid `security_id` opens the security report form |
+| POST | `/api/v1/server/contact` | Submit a contact or security report as JSON or form data; requires the form token and CAPTCHA response and returns a JSON receipt or validation error |
 | GET | `/api/v1/cves` | Dataset record count and build metadata |
 | GET | `/api/v1/cves/{cve_id}` | One CVE record, including CVSS, affected products, references, KEV, and EPSS when present |
 | GET | `/api/v1/search?q={text}` | Description, identifier, vendor, and product search; supports `year`, `severity`, `kev`, `limit` (1–100), and numeric offset `cursor` |
@@ -85,6 +87,8 @@ Updating either trusted-proxy setting requires a server restart.
 | POST | `/api/v1/server/mcp` | MCP JSON-RPC transport; aliases `/api/mcp` and `/mcp` |
 
 Public server information is available at `/api/v1/server/about`, `/privacy`, `/contact`, `/help`, `/help/mcp`, `/terms`, `/dpo`, `/security`, `/security/policy`, and `/security/thanks`. The corresponding HTML pages are under `/server/`.
+
+The contact form is also available as server-rendered HTML at `GET /server/contact` and accepts submissions at `POST /server/contact`. A valid `security_id` from `/server/security` enables security reporting; without it, the form offers abuse, DMCA, and privacy reports. Contact routes may return `404` when the form is disabled and `503` when required storage or delivery services are unavailable.
 
 ## Browser pages and response formats
 
